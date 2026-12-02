@@ -121,6 +121,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Run unit tests
+        run: uv run python -m unittest
+
       - name: Run crawler script
         shell: bash
         run: uv run python crawler.py
