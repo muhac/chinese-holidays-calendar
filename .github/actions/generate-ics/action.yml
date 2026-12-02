@@ -1,5 +1,5 @@
 name: Generate ICS files
-description: Build the holiday calendar parser and generate ICS files from ./data into ./docs of the calling repository
+description: Run the holiday calendar parser on ./data of the calling repository and write ICS files into its ./docs
 
 # Empty inputs fall back to the parser's defaults
 inputs:
@@ -19,33 +19,13 @@ inputs:
     description: Prefix event descriptions with the holiday name, "true" or "false" (CALENDAR_NAME_IN_DESCRIPTION)
     required: false
     default: ""
-  ghc-version:
-    description: GHC version to build the parser with
-    required: false
-    default: "9.10"
-  cabal-version:
-    description: cabal version to build the parser with
-    required: false
-    default: "3.16"
 
 runs:
   using: composite
   steps:
-    - name: Setup Haskell and Cabal
-      uses: haskell-actions/setup@v2
-      with:
-        ghc-version: ${{ inputs.ghc-version }}
-        cabal-version: ${{ inputs.cabal-version }}
-
-    # The parser is built from this action's own copy of the repository
-    - name: Build parser
-      id: build
-      shell: bash
-      working-directory: ${{ github.action_path }}/../../..
-      run: |
-        cabal build main
-        echo "bin=$(cabal list-bin main)" >> "$GITHUB_OUTPUT"
-
+    # The parser comes as an image (Dockerfile, image.yml), so nothing is installed or built here. An image
+    # of this name that is already on the machine is run as it is: that is how image.yml tries the one it
+    # has just built, before publishing it
     - name: Generate ICS files
       shell: bash
       env:
@@ -53,5 +33,7 @@ runs:
         CALENDAR_PRODID: ${{ inputs.product-id }}
         CALENDAR_WRITE_INDEX: ${{ inputs.write-index }}
         CALENDAR_NAME_IN_DESCRIPTION: ${{ inputs.name-in-description }}
-        PARSER_BIN: ${{ steps.build.outputs.bin }}
-      run: '"$PARSER_BIN"'
+      run: |
+        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
+          -e CALENDAR_NAME -e CALENDAR_PRODID -e CALENDAR_WRITE_INDEX -e CALENDAR_NAME_IN_DESCRIPTION \
+          ghcr.io/muhac/chinese-holidays-calendar/parser:v1

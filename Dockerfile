@@ -21,7 +21,7 @@ RUN cabal build main --enable-tests && install -D "$(cabal list-bin main --enabl
 
 # The image takes the parser from this stage, so one that fails its tests is never built, let alone published
 FROM build AS test
-RUN cabal test all
+RUN cabal test all && cabal check
 
 FROM debian:bookworm-slim
 

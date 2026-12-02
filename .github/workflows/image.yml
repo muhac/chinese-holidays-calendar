@@ -15,6 +15,7 @@ on:
       - parser.cabal
       - Dockerfile
       - .dockerignore
+      - .github/actions/generate-ics/**
       - .github/workflows/image.yml
   pull_request:
     paths:
@@ -22,10 +23,12 @@ on:
       - parser.cabal
       - Dockerfile
       - .dockerignore
+      - .github/actions/generate-ics/**
       - .github/workflows/image.yml
 
 env:
-  IMAGE: ghcr.io/${{ github.repository }}/parser:v1
+  # The name the action runs (.github/actions/generate-ics)
+  IMAGE: ghcr.io/muhac/chinese-holidays-calendar/parser:v1
   # The GHC the published image is built with: the default of the Dockerfile
   PUBLISHED_GHC: "9.10"
 
@@ -60,15 +63,15 @@ jobs:
           cache-from: type=gha,scope=ghc-${{ matrix.ghc }}
           cache-to: type=gha,mode=max,scope=ghc-${{ matrix.ghc }}
 
-      # CD covers the default settings; this covers the others
+      # The action runs the image of this name that is on the machine: the one just built. CD covers the
+      # default settings; this covers the inputs
       - name: Generate ICS files with the image
-        run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
-            -e CALENDAR_NAME=测试日历 \
-            -e "CALENDAR_PRODID=-//Example//Test Calendar//EN" \
-            -e CALENDAR_WRITE_INDEX=false \
-            -e CALENDAR_NAME_IN_DESCRIPTION=true \
-            "$IMAGE"
+        uses: ./.github/actions/generate-ics
+        with:
+          calendar-name: 测试日历
+          product-id: "-//Example//Test Calendar//EN"
+          write-index: "false"
+          name-in-description: "true"
 
       - name: Check the settings were applied
         run: |

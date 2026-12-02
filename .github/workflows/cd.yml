@@ -7,10 +7,20 @@ on:
   push:
     branches:
       - "**"
+  # A push that changes the parser is generated with the image from before it, which is still being built.
+  # Once the new image is out, generate again with it
+  workflow_run:
+    workflows:
+      - Parser Image
+    types:
+      - completed
+    branches:
+      - main
 
 jobs:
   main:
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: Checkout this repository
