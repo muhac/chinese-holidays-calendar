@@ -65,9 +65,11 @@ def parse(year: str, lines: list[str]) -> list[str]:
         query = f"{year}年{name}: {text}"
         value = get_response(query).strip()
 
-        if value and '\n' not in value and re.search(r";\d{4}\.\d{1,2}\.\d{1,2}", value):
-            lines[i] = f"{value:{padding}}// {text}"
+        # Fail instead of keeping the crawler's guess: the caller marks the whole file as processed
+        if not value or '\n' in value or not re.search(r";\d{4}\.\d{1,2}\.\d{1,2}", value):
+            raise ValueError(f"unexpected LLM output for {query!r}: {value!r}")
 
+        lines[i] = f"{value:{padding}}// {text}"
         print(lines[i])
 
     return lines
@@ -76,20 +78,16 @@ def parse(year: str, lines: list[str]) -> list[str]:
 @traceable
 def get_response(query: str) -> str:
     """获取 LLM 的处理结果"""
-    try:
-        completion = client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": PROMPT + query},
-            ],
-        )
-        content = completion.choices[0].message.content or ""
-        return re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
-
-    except openai.APIError as e:
-        print(e, query)
-        return ""
+    # API errors propagate so the script exits non-zero and CD falls back to the local LLM
+    completion = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": PROMPT + query},
+        ],
+    )
+    content = completion.choices[0].message.content or ""
+    return re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
 
 
 if __name__ == '__main__':
