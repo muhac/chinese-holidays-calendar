@@ -16,16 +16,14 @@ on:
     branches:
       - main
 
-# Runs on one branch would race to push the same update, so the newest one wins. A run for a failed image
-# build skips its job, so it must not cancel the one doing the work
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
-
 jobs:
   main:
     runs-on: ubuntu-latest
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Keep skipped CD jobs out of the queue so they cannot displace a pending update.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
 
     steps:
       - name: Checkout this repository
