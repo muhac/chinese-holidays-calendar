@@ -7,6 +7,14 @@ on:
   push:
     branches:
       - "**"
+  # A push that changes the parser runs before its image is built: generate again once the image is out
+  workflow_run:
+    workflows:
+      - Parser Image
+    types:
+      - completed
+    branches:
+      - main
 
 # Runs on one branch would race to push the same update, so the newest one wins
 concurrency:
@@ -16,6 +24,7 @@ concurrency:
 jobs:
   main:
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: Checkout this repository
@@ -51,10 +60,6 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-5.4-mini' }}
         run: uv run python holiday_llm.py
         continue-on-error: true
-
-      - name: Prepare cache dirs for local LLM
-        if: steps.call_openai_llm.outcome == 'failure'
-        run: mkdir -p ~/.cache/huggingface ~/.cache/cabal
 
       - name: Start local LLM (fallback)
         id: start_local_llm

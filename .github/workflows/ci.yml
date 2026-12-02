@@ -121,46 +121,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Run unit tests
+        run: uv run python -m unittest
+
       - name: Run crawler script
         shell: bash
         run: uv run python crawler.py
-
-  parser:
-    name: Parser Dry Run
-    runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        ghc: [ "9.10", "9.12", "9.14" ]
-        cabal: [ "3.16", "latest" ]
-
-    steps:
-      - uses: actions/checkout@v7
-
-      # CD covers the default settings; this covers the inputs
-      - name: Generate ICS files with GHC ${{ matrix.ghc }} and Cabal ${{ matrix.cabal }}
-        uses: ./.github/actions/generate-ics
-        with:
-          ghc-version: ${{ matrix.ghc }}
-          cabal-version: ${{ matrix.cabal }}
-          calendar-name: 测试日历
-          product-id: "-//Example//Test Calendar//EN"
-          write-index: "false"
-          name-in-description: "true"
-
-      - name: Check the settings were applied
-        run: |
-          grep -q "^X-WR-CALNAME:测试日历$" docs/main.ics
-          grep -q "^PRODID:-//Example//Test Calendar//EN$" docs/main.ics
-          grep -q "^DESCRIPTION:春节 " docs/main.ics
-          git diff --exit-code docs/index.html
-
-      - name: Run tests
-        run: cabal test all
-
-      - name: Check cabal file
-        run: cabal check
 
   hlint:
     name: HLint
