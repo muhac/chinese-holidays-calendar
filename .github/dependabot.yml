@@ -1,10 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    # "/" only covers .github/workflows, not the composite action
-    directories:
-      - /
-      - /.github/actions/generate-ics
+    directory: /
     schedule:
       interval: monthly
     groups:
