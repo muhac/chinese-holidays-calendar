@@ -2,7 +2,7 @@
 
 Calendar subscription link for public holidays in mainland China
 
-> Calendar data updated at 16:29 on December 2, 2026
+> Calendar data updated at 18:20 on December 2, 2026
 
 ![demo](./docs/readme/demo.png)
 
