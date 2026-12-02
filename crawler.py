@@ -24,7 +24,7 @@ def main():
             with open(file, encoding='utf-8') as f_obj:
                 existing = f_obj.read()
                 if "DATA NOT VERIFIED" not in existing:
-                    continue  # 数据已人工确认
+                    continue  # 保留已人工核对或经 AI 处理的文件
 
         with open(file, 'w', encoding='utf-8') as f_obj:
             f_obj.write(

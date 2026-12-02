@@ -31,7 +31,7 @@ def main():
 
             processed = True
             data = parse(file[:4], content.split('\n'))
-            data = '\n'.join(data).replace("DATA NOT VERIFIED", "// BY AI")
+            data = '\n'.join(data).replace("DATA NOT VERIFIED", "// Processed by AI")
 
             with open(f'./data/{file}', 'w', encoding='utf-8') as f_obj:
                 f_obj.write(data)

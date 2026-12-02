@@ -63,7 +63,7 @@ class HolidayLlmTest(unittest.TestCase):
 
         content = self.read()
         self.assertNotIn("DATA NOT VERIFIED", content)
-        self.assertIn("// BY AI", content)
+        self.assertEqual(content.splitlines()[1], "//    and manually checked on // Processed by AI")
         self.assertIn("元旦;2027.1.1-2027.1.3 ", content)
         self.assertIn("端午节;2027.6.9 ", content)
         self.assertIn("6月9日（周三）放假，共1天。", content)
