@@ -1,0 +1,5 @@
+# The image is built from the parser alone
+*
+!parser
+!parser.cabal
+!LICENSE
