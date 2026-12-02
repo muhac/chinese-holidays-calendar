@@ -8,7 +8,7 @@ ARG GHC_VERSION=9.10
 FROM haskell:${GHC_VERSION}-slim-bookworm AS build
 WORKDIR /src
 
-# Dependencies in a layer of their own: rebuilt only when parser.cabal changes
+# Cache dependencies across parser source changes.
 COPY parser.cabal LICENSE ./
 RUN cabal update && cabal build all --enable-tests --only-dependencies
 
