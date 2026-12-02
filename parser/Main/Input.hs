@@ -7,8 +7,7 @@ import Data.Time (UTCTime, addUTCTime, defaultTimeLocale, formatTime, parseTimeO
 import Main.Base
 import System.FilePath (takeBaseName)
 
--- Parse holiday data
--- Organized by year
+-- One file is one year, named after it (2024.txt)
 parseFile :: FilePath -> String -> Yearly
 parseFile file content = Yearly yearName daysRest daysWork
   where
@@ -16,7 +15,7 @@ parseFile file content = Yearly yearName daysRest daysWork
     daysRest = parse content Rest
     daysWork = parse content Work
 
--- Convert data to Date
+-- The holidays of one status (rest or work) in a file
 parse :: String -> Status -> [Holiday]
 parse content status = zip names dates >>= uncurry toHolidays
   where
@@ -24,24 +23,20 @@ parse content status = zip names dates >>= uncurry toHolidays
     dates = parseDates . rawDate status <$> raw
     raw = parseRaw content
 
--- Parse raw data from file
--- Format: name;rest;work
+-- A line is name;rest;work, work being optional. // starts a comment
 parseRaw :: String -> [HolidayRaw]
 parseRaw content = mapMaybe (toHolidayRaw . splitOn ";") eventsRaw
   where
     eventsRaw = mapMaybe (fmap fst . uncons . words) uncomment
     uncomment = mapMaybe (fmap fst . uncons . splitOn "//") $ lines content
 
--- Expand date ranges to UTCTime list
--- Support multiple date ranges separated by comma
+-- Dates and ranges separated by commas, as days numbered 1 to n
 parseDates :: String -> [Date]
 parseDates ranges = zipWith3 Date [1 ..] (repeat $ length dates) dates
   where
     dates = splitOn "," ranges >>= parseDate . splitOn "-"
 
--- Parse date range
--- 1. like "2020.1.1"
--- 2. like "2020.1.1-2020.1.3"
+-- One day ("2020.1.1") or a range ("2020.1.1-2020.1.3"), already split on "-"
 parseDate :: [String] -> [UTCTime]
 parseDate [""] = []
 parseDate [single] = [parseTime single]

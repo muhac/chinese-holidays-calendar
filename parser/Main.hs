@@ -10,22 +10,19 @@ import System.Directory (listDirectory)
 import System.Environment (getEnvironment)
 import System.FilePath ((</>))
 
--- Parse holiday data
--- Generate ics files
+-- Read the yearly files in ./data and write the calendars to ./docs
 main :: IO ()
 main = do
   config <- configFromEnv <$> getEnvironment
 
-  -- read files
+  -- only the yearly files (2024.txt): the directory holds other files too
   filesInDir <- listDirectory "./data"
   let files = filter ("20" `isPrefixOf`) filesInDir
   contents <- mapM (readFile . ("./data" </>)) files
 
-  -- parse data
   let calendarYearly = zipWith parseFile files contents
   debug calendarYearly
 
-  -- write files
   let calendar = calendarYearly >>= join
   when (writeIndex config) $
     writeFile "./docs/index.html" $ generate config calendar Both

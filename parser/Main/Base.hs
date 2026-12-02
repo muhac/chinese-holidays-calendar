@@ -49,7 +49,7 @@ titleStatus :: Config -> Status -> String
 titleStatus config Both = calendarName config
 titleStatus config kind = calendarName config ++ "（" ++ show kind ++ "）"
 
--- Index of input txt file
+-- Part of every event's UID (Output.icsEvent): renumbering changes them all
 indexStatus :: Status -> Int
 indexStatus Both = 0
 indexStatus Rest = 1
