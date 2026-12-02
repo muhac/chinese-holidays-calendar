@@ -56,8 +56,8 @@ def data() -> Iterator[Tuple[str, str, str]]:
         line_regex = r"(?P<id>.)、(?P<name>.*)：(</.*?>)?(?P<detail>.*放假.*。)"
         for line in response.text.replace('<br/>', '\n').replace('</p>', '\n').split('\n'):
             if match := re.search(line_regex, line):
-                work, rest, *_ = match.group("detail").split('。')
-                dates = ';'.join((match.group("name"), parse(work, year), parse(rest, year)))
+                rest, work, *_ = match.group("detail").split('。')
+                dates = ';'.join((match.group("name"), parse(rest, year), parse(work, year)))
                 print(dates)  # 已知需要人工干预如下情况: 1.与周末连休, 2.补休
                 results.append(f"{dates:50} // {match.group('detail')}")
 
