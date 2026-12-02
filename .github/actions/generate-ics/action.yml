@@ -23,9 +23,8 @@ inputs:
 runs:
   using: composite
   steps:
-    # The parser comes as an image (Dockerfile, image.yml), so nothing is installed or built here. An image
-    # of this name that is already on the machine is run as it is: that is how image.yml tries the one it
-    # has just built, before publishing it
+    # An image of this name already on the machine is run as it is: image.yml relies on that to try the one
+    # it has just built
     - name: Generate ICS files
       shell: bash
       env:

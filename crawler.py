@@ -119,7 +119,6 @@ def source() -> Iterator[Tuple[str, str]]:
 
     search_resp.encoding = search_resp.apparent_encoding
     search_data = json.loads(search_resp.text)
-    # print(search_data)
 
     for result in search_data["result"]["data"]["middle"]["list"]:
         if match := re.search(r"^国务院办公厅关于(?P<year>20\d\d)年.*通知", result["title"]):

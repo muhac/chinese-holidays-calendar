@@ -7,14 +7,13 @@ import Main.Base
 import Numeric (readHex)
 import Text.Printf (printf)
 
--- Generate ics files
+-- One calendar as ICS text: every event, or only those of one status
 generate :: Config -> [Holiday] -> Status -> String
 generate config dates status = unlines [icsHead config status, icsBody, icsTail]
   where
     icsBody = unlines $ map (icsEvent config) events
     events = sortByDate $ filterByStatus status dates
 
--- Standard ics format for the beginning
 icsHead :: Config -> Status -> String
 icsHead config status =
   unlines
@@ -24,7 +23,6 @@ icsHead config status =
     , "X-WR-CALNAME:" ++ titleStatus config status
     ]
 
--- Standard ics format for each event
 -- Names may carry an English title: "中文名_English_Name"
 icsEvent :: Config -> Holiday -> String
 icsEvent config (Holiday (Group status name) (Date index total time)) =
@@ -52,6 +50,5 @@ icsEvent config (Holiday (Group status name) (Date index total time)) =
     d = 0xa95511fe -- 955.WLB
     shift = (*) 0x10000
 
--- Standard ics format for the ending
 icsTail :: String
 icsTail = "END:VCALENDAR"

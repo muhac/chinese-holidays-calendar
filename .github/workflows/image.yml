@@ -1,9 +1,7 @@
 name: Parser Image
 
-# Builds the parser into an image with every GHC it supports, tests each, and on main publishes one. The
-# published image has one tag, v1, which moves with every build: it stands for the parser's interface (the
-# format of ./data, the CALENDAR_* variables, the files written to ./docs), not for one build of it. A change
-# that breaks that interface gets a v2.
+# The published tag, v1, moves with every build. It stands for the parser's interface (the format of ./data,
+# the CALENDAR_* variables, the files written to ./docs): a change that breaks it gets a v2.
 
 on:
   workflow_dispatch:
@@ -27,9 +25,9 @@ on:
       - .github/workflows/image.yml
 
 env:
-  # The name the action runs (.github/actions/generate-ics)
+  # Also written out in the generate-ics action
   IMAGE: ghcr.io/muhac/chinese-holidays-calendar/parser:v1
-  # The GHC the published image is built with: the default of the Dockerfile
+  # The default of the Dockerfile
   PUBLISHED_GHC: "9.10"
 
 jobs:
@@ -40,7 +38,6 @@ jobs:
       contents: read
       packages: write
 
-    # The cabal is the one each Haskell image comes with
     strategy:
       fail-fast: false
       matrix:
@@ -52,7 +49,7 @@ jobs:
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      # Building runs the parser's tests: the image is made from the stage that ran them
+      # The build runs the tests too
       - name: Build image with GHC ${{ matrix.ghc }}
         uses: docker/build-push-action@v7
         with:
@@ -63,8 +60,8 @@ jobs:
           cache-from: type=gha,scope=ghc-${{ matrix.ghc }}
           cache-to: type=gha,mode=max,scope=ghc-${{ matrix.ghc }}
 
-      # The action runs the image of this name that is on the machine: the one just built. CD covers the
-      # default settings; this covers the inputs
+      # Runs the image just built, not the published one. CD covers the default settings; this covers the
+      # inputs
       - name: Generate ICS files with the image
         uses: ./.github/actions/generate-ics
         with:

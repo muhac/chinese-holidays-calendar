@@ -7,8 +7,7 @@ on:
   push:
     branches:
       - "**"
-  # A push that changes the parser is generated with the image from before it, which is still being built.
-  # Once the new image is out, generate again with it
+  # A push that changes the parser runs before its image is built: generate again once the image is out
   workflow_run:
     workflows:
       - Parser Image
