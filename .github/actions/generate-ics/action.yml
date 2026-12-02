@@ -23,8 +23,7 @@ inputs:
 runs:
   using: composite
   steps:
-    # An image of this name already on the machine is run as it is: image.yml relies on that to try the one
-    # it has just built
+    # image.yml loads its test build under this tag so docker run uses the local image.
     - name: Generate ICS files
       shell: bash
       env:

@@ -44,7 +44,6 @@ instance Show Status where
   show Rest = "假期"
   show Work = "补班"
 
--- Title of output ics file
 titleStatus :: Config -> Status -> String
 titleStatus config Both = calendarName config
 titleStatus config kind = calendarName config ++ "（" ++ show kind ++ "）"

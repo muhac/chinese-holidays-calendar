@@ -20,12 +20,17 @@ jobs:
   main:
     runs-on: ubuntu-latest
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Keep skipped CD jobs out of the queue so they cannot displace a pending update.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
 
     steps:
       - name: Checkout this repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.head_ref }}
+          # Branch tip rather than the event's commit, so the auto commit can fast-forward
+          ref: ${{ github.ref }}
           fetch-depth: 2
 
       - name: Setup Python environment
@@ -34,7 +39,7 @@ jobs:
           python-version: "3.12"
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       - name: Install dependencies (uv)
         run: uv sync --locked
@@ -79,7 +84,7 @@ jobs:
 
       - name: Commit changes
         if: github.ref == 'refs/heads/main'
-        uses: stefanzweifel/git-auto-commit-action@v7
+        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
         with:
           file_pattern: README.md data/* docs/*
           commit_message: update calendar data automatically

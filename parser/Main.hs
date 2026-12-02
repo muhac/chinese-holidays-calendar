@@ -10,12 +10,10 @@ import System.Directory (listDirectory)
 import System.Environment (getEnvironment)
 import System.FilePath ((</>))
 
--- Read the yearly files in ./data and write the calendars to ./docs
 main :: IO ()
 main = do
   config <- configFromEnv <$> getEnvironment
 
-  -- only the yearly files (2024.txt): the directory holds other files too
   filesInDir <- listDirectory "./data"
   let files = filter ("20" `isPrefixOf`) filesInDir
   contents <- mapM (readFile . ("./data" </>)) files
@@ -31,7 +29,6 @@ main = do
   writeFile "./docs/rest.ics" $ generate config calendar Rest
   writeFile "./docs/work.ics" $ generate config calendar Work
 
--- Log holiday data ordered by each year
 debug :: [Yearly] -> IO ()
 debug yearly =
   let orderByYear = sortBy (compare `on` year) yearly
