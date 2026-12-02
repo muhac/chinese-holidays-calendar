@@ -1,0 +1,76 @@
+name: Parser Image
+
+# Builds the parser into an image and, on main, publishes it. The image has one tag, v1, which moves with
+# every build: it stands for the parser's interface (the format of ./data, the CALENDAR_* variables, the
+# files written to ./docs), not for one build of it. A change that breaks that interface gets a v2.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - parser/**
+      - parser.cabal
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/image.yml
+  pull_request:
+    paths:
+      - parser/**
+      - parser.cabal
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/image.yml
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}/parser:v1
+
+jobs:
+  image:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # The same checks the parser gets when it is built from source (ci.yml), on the image just built
+      - name: Generate ICS files with the image
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
+            -e CALENDAR_NAME=测试日历 \
+            -e "CALENDAR_PRODID=-//Example//Test Calendar//EN" \
+            -e CALENDAR_WRITE_INDEX=false \
+            -e CALENDAR_NAME_IN_DESCRIPTION=true \
+            "$IMAGE"
+          grep -q "^X-WR-CALNAME:测试日历$" docs/main.ics
+          grep -q "^PRODID:-//Example//Test Calendar//EN$" docs/main.ics
+          grep -q "^DESCRIPTION:春节 " docs/main.ics
+          git diff --exit-code docs/index.html
+
+      - name: Log in to the container registry
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish image
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: docker push "$IMAGE"
