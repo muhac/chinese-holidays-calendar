@@ -1,6 +1,8 @@
 # 中国大陆节假日安排 · 日历订阅<br><br>Chinese Holidays Calendar
 
-> Calendar data updated at 16:25 on December 2, 2026
+Calendar subscription link for public holidays in mainland China
+
+> Calendar data updated at 16:29 on December 2, 2026
 
 ![demo](./docs/readme/demo.png)
 
