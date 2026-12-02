@@ -5,15 +5,23 @@
 #
 # It reads ./data and writes ./docs of the directory mounted at /work, and takes the CALENDAR_* variables.
 
-FROM haskell:9.10-slim-bookworm AS build
+# The published image is built with this one; the workflow also builds with the others the parser supports
+ARG GHC_VERSION=9.10
+
+FROM haskell:${GHC_VERSION}-slim-bookworm AS build
 WORKDIR /src
 
-# The dependencies first: they change far less often than the parser, and this layer is kept until they do
+# The dependencies first, the tests' too: they change far less often than the parser, and this layer is kept
+# until they do
 COPY parser.cabal LICENSE ./
-RUN cabal update && cabal build main --only-dependencies
+RUN cabal update && cabal build all --enable-tests --only-dependencies
 
 COPY parser ./parser
-RUN cabal build main && install -D "$(cabal list-bin main)" /out/parser
+RUN cabal build main --enable-tests && install -D "$(cabal list-bin main --enable-tests)" /out/parser
+
+# The image takes the parser from this stage, so one that fails its tests is never built, let alone published
+FROM build AS test
+RUN cabal test all
 
 FROM debian:bookworm-slim
 
@@ -25,7 +33,7 @@ RUN apt-get update \
 # The parser reads and writes text in the locale's encoding, and the data is UTF-8
 ENV LANG=C.UTF-8
 
-COPY --from=build /out/parser /usr/local/bin/parser
+COPY --from=test /out/parser /usr/local/bin/parser
 
 LABEL org.opencontainers.image.source="https://github.com/muhac/chinese-holidays-calendar" \
       org.opencontainers.image.description="Holiday calendar parser: reads ./data, writes ICS files to ./docs" \
